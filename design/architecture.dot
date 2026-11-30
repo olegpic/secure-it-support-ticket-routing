@@ -1,0 +1,24 @@
+digraph G {
+ graph [rankdir=TB,bgcolor=white,pad=0.12,nodesep=0.3,ranksep=0.34,fontname="Times New Roman",fontsize=14,compound=true,newrank=true];
+ node [shape=box,style="rounded,filled",fillcolor="#F5F5F5",color="#444444",fontname="Times New Roman",fontsize=13,margin="0.12,0.08"];
+ edge [fontname="Times New Roman",fontsize=11,color="#333333",arrowsize=0.65];
+ users [label="API clients\nRequester / agent / administrator",fillcolor=white];
+ subgraph cluster_java {label="Java 21 / Spring Boot"; style="rounded"; color="#555555";
+ api [label="REST API + Spring Security\nAuthentication / RBAC / object checks"];
+ ticket [label="Ticket service\nValidate / redact / persist"];
+ review [label="Review and routing\nConfirm / correct / map team"];
+ audit [label="Audit service\nActor / action / outcome"];
+ api -> ticket [label="submit / read"]; api -> review [label="review",constraint=false]; ticket -> review [label="prediction / fallback"]; review -> audit [label="decision event"]; ticket -> audit [label="event",constraint=false];
+ }
+ subgraph cluster_ml {label="Private Python 3.12 / FastAPI"; style="rounded"; color="#555555";
+ ml [label="Prediction endpoint\nTF-IDF + logistic regression"];
+ model [label="Versioned model artifact",shape=folder,fillcolor=white]; ml -> model [label="load",dir=back];
+ }
+ db [label="SQLite / restricted volume\nUsers / tickets / predictions / audit",shape=cylinder,fillcolor=white];
+ train [label="Offline training + evaluation\nSynthetic labeled tickets",fillcolor=white];
+ users -> api [label="HTTPS / JSON",dir=both];
+ ticket:e -> ml:w [label="Authenticated TLS REST\nredacted text / prediction",dir=both];
+ ticket -> db [label="read / write",dir=both,constraint=false]; review -> db [label="atomic decision",constraint=false]; audit -> db [label="append events"];
+ model -> train [label="approved artifact",style=dashed,dir=back];
+ {rank=same; ticket; ml;} {rank=same; db; train;}
+}
