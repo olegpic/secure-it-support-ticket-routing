@@ -4,6 +4,8 @@ _Local checks and tool installation attempts: 2026-12-04. The Java backend and a
 
 ## 4.3 CI configuration and local validation
 
+**Remote update, 2026-12-06:** The student reported a successful push of commit `c70a82a` to `main` and then reported the latest GitHub Actions run as **green**. This environment could not access the Actions page or logs; no run URL, job breakdown, or artifact was independently inspected. The earlier statements below describe the state before that push.
+
 - Added `.github/workflows/ci.yml` for pushes and pull requests targeting `main` or `development`, plus manual dispatch. It has separate Java 21/Maven and Python 3.12/pytest jobs on `ubuntu-24.04`, and workflow token permission `contents: read`. It does not deploy or publish anything.
 - The Java job runs `mvn -B -ntp -f backend/pom.xml verify`. The same Maven lifecycle, using the workspace-local dependency cache path required by this restricted shell, completed locally with **3 tests passed, 0 failures/errors/skips, and BUILD SUCCESS** (JAR packaged).
 - The Python job installs `classifier/requirements-dev.txt` and runs `python -m pytest classifier/tests -q -p no:cacheprovider`. The same pytest command completed locally with **4 passed, 1 upstream Starlette/HTTPX deprecation warning**. Disabling pytest's cache provider avoided this shell's cache-write warning.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import argparse
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -29,7 +30,7 @@ def xml(root: ET.Element) -> bytes:
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def run(parent: ET.Element, value: str, italic: bool = False) -> None:
+def run(parent: ET.Element, value: str, italic: bool = False, bold: bool = False) -> None:
     item = ET.SubElement(parent, tag(W, "r"))
     props = ET.SubElement(item, tag(W, "rPr"))
     ET.SubElement(props, tag(W, "rFonts"), {tag(W, "ascii"): "Times New Roman", tag(W, "hAnsi"): "Times New Roman"})
@@ -37,19 +38,21 @@ def run(parent: ET.Element, value: str, italic: bool = False) -> None:
     ET.SubElement(props, tag(W, "szCs"), {tag(W, "val"): "24"})
     if italic:
         ET.SubElement(props, tag(W, "i"))
+    if bold:
+        ET.SubElement(props, tag(W, "b"))
     ET.SubElement(item, tag(W, "t"), {"{http://www.w3.org/XML/1998/namespace}space": "preserve"}).text = value
 
 
-def add_text(parent: ET.Element, value: str) -> None:
+def add_text(parent: ET.Element, value: str, bold: bool = False) -> None:
     for index, piece in enumerate(re.split(r"(\*[^*]+\*|`[^`]+`)", value)):
         if not piece:
             continue
         if piece.startswith("*") and piece.endswith("*"):
-            run(parent, piece[1:-1], italic=True)
+            run(parent, piece[1:-1], italic=True, bold=bold)
         elif piece.startswith("`") and piece.endswith("`"):
-            run(parent, piece[1:-1])
+            run(parent, piece[1:-1], bold=bold)
         else:
-            run(parent, piece)
+            run(parent, piece, bold=bold)
 
 
 def paragraph(body: ET.Element, value: str, kind: str, links: list[str]) -> None:
@@ -73,11 +76,13 @@ def paragraph(body: ET.Element, value: str, kind: str, links: list[str]) -> None
         hyperlink = ET.SubElement(para, tag(W, "hyperlink"), {tag(R, "id"): f"rId{len(links)}"})
         run(hyperlink, url)
     else:
-        add_text(para, value)
+        add_text(para, value, bold=kind in {"title", "heading"})
 
 
-def main() -> None:
-    source = SOURCE.read_text(encoding="utf-8")
+def main(source_path: Path = SOURCE, output_path: Path = OUTPUT, overwrite: bool = False) -> None:
+    if output_path.exists() and not overwrite:
+        raise FileExistsError(f"Refusing to overwrite {output_path}; pass --force after reviewing the source")
+    source = source_path.read_text(encoding="utf-8")
     chunks = [chunk.strip() for chunk in source.split("\n\n") if chunk.strip()]
     if not chunks[0].startswith("# ") or "## References" not in chunks:
         raise ValueError("Expected report title and References heading")
@@ -115,14 +120,19 @@ def main() -> None:
     ET.SubElement(core, tag(DC, "title")).text = "CI/CD Reflection Report: Secure IT Support Ticket Classification and Routing System"
     ET.SubElement(core, tag(DC, "subject")).text = "MSIT 5910 Unit 4 reflection"
 
-    with ZipFile(OUTPUT, "w", ZIP_DEFLATED) as package:
+    with ZipFile(output_path, "w", ZIP_DEFLATED) as package:
         package.writestr("[Content_Types].xml", xml(types))
         package.writestr("_rels/.rels", xml(root_rels))
         package.writestr("word/document.xml", xml(document))
         package.writestr("word/_rels/document.xml.rels", xml(relationships))
         package.writestr("docProps/core.xml", xml(core))
-    print(f"Created {OUTPUT.name}; body words: {body_words}; clickable references: {len(links)}")
+    print(f"Created {output_path.name}; body words: {body_words}; clickable references: {len(links)}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--force", action="store_true", help="replace an existing output document")
+    args = parser.parse_args()
+    main(args.source, args.output, args.force)

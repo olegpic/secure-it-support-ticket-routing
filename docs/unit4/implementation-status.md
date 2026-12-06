@@ -10,6 +10,8 @@ Java Spring Boot source, SQLite schema and ticket operations, a private FastAPI 
 
 A two-job [GitHub Actions workflow](../../.github/workflows/ci.yml) now runs Java 21/Maven `verify` and Python 3.12/pytest on pushes and pull requests for `main` and `development`. Its YAML structure parsed and both corresponding commands passed locally. No remote run or deployment is claimed. See [test and CI evidence](test-and-ci-evidence.md).
 
+**2026-12-06 update:** The student reported pushing `c70a82a` and seeing a green GitHub Actions run. The run page and logs could not be accessed here, so the green result remains student-reported. [Unit 4 demo materials](../../deliverables/unit4/demo-script.md) have been drafted from the verified local flows; no presentation recording or submission has been observed.
+
 ## Verified baseline
 
 - Repository: `Unit 3/capstone-project`; working tree was clean on local `main` at `e25fcef` (`merge: integrate system design documentation`). Local `development` was at `d3dc675`. Both matched their local `origin/*` tracking refs at audit time. No network fetch or live GitHub check was performed.

@@ -16,7 +16,7 @@ Run `python -m pytest classifier/tests -q` after installing Python test requirem
 
 ## Continuous integration
 
-[GitHub Actions CI](.github/workflows/ci.yml) is configured with separate Java 21/Maven and Python 3.12/pytest jobs for pushes and pull requests on `main` and `development`, plus manual dispatch. Both job commands passed locally; the workflow itself has **not run remotely**. It uses read-only repository permission and contains no deployment step. This is CI configuration, not CD.
+[GitHub Actions CI](.github/workflows/ci.yml) is configured with separate Java 21/Maven and Python 3.12/pytest jobs for pushes and pull requests on `main` and `development`, plus manual dispatch. Both job commands passed locally. After the 2026-12-06 push, the student reported a **green** Actions run, but its run page and logs have not been independently inspected here. The workflow uses read-only repository permission and contains no deployment step. This is CI, not CD.
 
 ## API contract
 
@@ -37,4 +37,4 @@ Input subjects are limited to 120 characters and descriptions to 2000; common `p
 
 ## Scope and limitations
 
-This is an initial local prototype, not a production service. Local Basic authentication uses plaintext HTTP, secrets come from environment variables, and SQLite has limited concurrent-write capacity. The health endpoint checks process availability, not classifier or database readiness. No ML model, evaluation metrics, remote CI result, TLS, rate limiting, backup/restore verification, or LMS submission is claimed. See [architecture requirements](docs/requirements.md) and [Unit 4 audit](docs/unit4/implementation-status.md).
+This is an initial local prototype, not a production service. Local Basic authentication uses plaintext HTTP, secrets come from environment variables, and SQLite has limited concurrent-write capacity. The health endpoint checks process availability, not classifier or database readiness. No ML model, evaluation metrics, independently inspected remote CI result, TLS, rate limiting, backup/restore verification, or LMS submission is claimed. See [architecture requirements](docs/requirements.md) and [Unit 4 audit](docs/unit4/implementation-status.md).
