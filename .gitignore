@@ -7,6 +7,10 @@
 *.pem
 *.key
 __pycache__/
+.pytest_cache/
+pytest-cache-files-*/
+.temp-work/
+.m2/
 .venv/
 target/
 .idea/

@@ -1,0 +1,28 @@
+services:
+  classifier:
+    build: ./classifier
+    environment:
+      CLASSIFIER_SHARED_TOKEN: ${CLASSIFIER_SHARED_TOKEN:?Set CLASSIFIER_SHARED_TOKEN in .env}
+    networks: [internal]
+  backend:
+    build: ./backend
+    depends_on: [classifier]
+    environment:
+      APP_DB_PATH: /app/data/tickets.db
+      CLASSIFIER_URL: http://classifier:8000
+      CLASSIFIER_TOKEN: ${CLASSIFIER_SHARED_TOKEN:?Set CLASSIFIER_SHARED_TOKEN in .env}
+      APP_REQUESTER_A_USERNAME: ${APP_REQUESTER_A_USERNAME:?Set requester A username}
+      APP_REQUESTER_A_PASSWORD: ${APP_REQUESTER_A_PASSWORD:?Set requester A password}
+      APP_REQUESTER_B_USERNAME: ${APP_REQUESTER_B_USERNAME:?Set requester B username}
+      APP_REQUESTER_B_PASSWORD: ${APP_REQUESTER_B_PASSWORD:?Set requester B password}
+      APP_AGENT_USERNAME: ${APP_AGENT_USERNAME:?Set agent username}
+      APP_AGENT_PASSWORD: ${APP_AGENT_PASSWORD:?Set agent password}
+      APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:?Set admin username}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?Set admin password}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [ticket_data:/app/data]
+    networks: [internal]
+volumes:
+  ticket_data:
+networks:
+  internal:

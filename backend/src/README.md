@@ -1,1 +1,1 @@
-Planned Java source directory. No executable service yet.
+Java 21 Spring Boot ticket API source is under `main/`; JUnit/MockMvc tests are under `test/`. Three Java tests and local synthetic API flows passed on 2026-12-04. See the repository README and `docs/unit4/test-and-ci-evidence.md` for exact scope and remaining limitations.

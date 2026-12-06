@@ -1,1 +1,1 @@
-Planned Python source directory. No trained model or service yet.
+FastAPI source is in `app.py`. It returns an explicitly labeled fixed mock prediction; there is no trained model. Four Python tests and a local Java–FastAPI synthetic flow passed on 2026-12-04. See the repository README and `docs/unit4/test-and-ci-evidence.md` for exact scope and remaining limitations.
