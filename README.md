@@ -2,6 +2,12 @@
 
 Unit 4 prototype source. The backend is Java 21/Spring Boot with SQLite; the private Python 3.12/FastAPI service returns a **fixed mock NETWORK prediction**. There is no trained model or measured classification quality. An agent must choose the final category and team. If the classifier is unavailable or invalid, the accepted ticket remains in `NEEDS_MANUAL_CLASSIFICATION`.
 
+## Unit 6 local interface
+
+After starting the backend and classifier with the setup below, open `http://127.0.0.1:8080/ui/index.html`. The small browser page calls the same protected ticket API used by the REST examples. Enter a configured requester account to create or list tickets; switch to a configured agent account to review a selected ticket and load its audit event. The page itself is public, but ticket data and actions still require API authentication. It does not store credentials in browser storage; clear the fields when finished. Use only synthetic ticket text. This interface is for localhost demonstration, not a production deployment: HTTP Basic credentials and API traffic are not TLS encrypted.
+
+The page links the UI to `POST/GET /api/tickets`, `POST /api/tickets/{id}/review`, and `GET /api/tickets/{id}/audit`. Java persists to SQLite and calls the private FastAPI mock. [Unit 6 integration check](../../Unit%206/evidence/integration-check.json) records a fresh end-to-end synthetic run. Browser visual review and assignment screenshots are still pending.
+
 ## Requirements and setup
 
 - Java 21 JDK and Maven 3.6.3+ for local backend build; Python 3.12 for the classifier; Docker Engine with Compose for container startup.
@@ -9,6 +15,8 @@ Unit 4 prototype source. The backend is Java 21/Spring Boot with SQLite; the pri
 - For Docker: run `docker compose up --build` from this directory. Only the backend binds to `127.0.0.1:8080`; the classifier has no host port. SQLite is stored in a named volume. Stop with `docker compose down` (which retains the volume).
 - For local Python: `python -m venv classifier/.venv`, activate it, then `python -m pip install -r classifier/requirements-dev.txt`. Set `CLASSIFIER_SHARED_TOKEN` in the shell and run `python -m uvicorn src.app:app --app-dir classifier --host 127.0.0.1 --port 8000`.
 - For local Java: export the `.env.example` variable names with your own values in the shell, set `CLASSIFIER_URL=http://127.0.0.1:8000`, then run `mvn -f backend/pom.xml spring-boot:run`. The default SQLite file is `backend/data/tickets.db` when Maven uses `backend/` as its working directory; set `APP_DB_PATH` explicitly if needed. Do not commit the database.
+
+The [Unit 6 deployment plan](../../Unit%206/evidence/deployment-plan.md) compares local Compose, native startup and later shared-host options; it lists exact configuration names, a secret-safe Compose validation command, and the unverified container-startup steps. Docker is unavailable in the current workspace, so this plan is not evidence of a running container deployment.
 
 ## Tests
 
@@ -37,4 +45,4 @@ Input subjects are limited to 120 characters and descriptions to 2000; common `p
 
 ## Scope and limitations
 
-This is an initial local prototype, not a production service. Local Basic authentication uses plaintext HTTP, secrets come from environment variables, and SQLite has limited concurrent-write capacity. The health endpoint checks process availability, not classifier or database readiness. No ML model, evaluation metrics, independently inspected remote CI result, TLS, rate limiting, backup/restore verification, or LMS submission is claimed. See [architecture requirements](docs/requirements.md) and [Unit 4 audit](docs/unit4/implementation-status.md).
+This is an initial local prototype, not a production service. Local Basic authentication uses plaintext HTTP, secrets come from environment variables, and SQLite has limited concurrent-write capacity. The health endpoint checks process availability, not classifier or database readiness. A [Unit 6 sequential mock-flow benchmark](../../Unit%206/evidence/evaluation.md) measured local latency and throughput; it does not establish trained-model quality or concurrent capacity. No ML model, independently inspected remote CI result, TLS, rate limiting, backup/restore verification, container deployment, or LMS submission is claimed. See [architecture requirements](docs/requirements.md) and [Unit 4 audit](docs/unit4/implementation-status.md).

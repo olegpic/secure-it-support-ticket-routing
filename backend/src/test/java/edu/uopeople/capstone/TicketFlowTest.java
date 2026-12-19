@@ -87,4 +87,14 @@ class TicketFlowTest {
             .contentType(MediaType.APPLICATION_JSON).content("{\"category\":\"SOFTWARE\"}"))
             .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void localUiLoadsWithoutCredentialsButTicketApiStillRequiresAuthentication() throws Exception {
+        mvc.perform(get("/ui/index.html"))
+            .andExpect(status().isOk());
+        mvc.perform(get("/ui/app.js"))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/tickets"))
+            .andExpect(status().isUnauthorized());
+    }
 }

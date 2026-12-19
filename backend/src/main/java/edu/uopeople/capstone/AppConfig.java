@@ -59,7 +59,7 @@ public class AppConfig {
     @Bean
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http.csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth.requestMatchers("/health").permitAll()
+            .authorizeHttpRequests(auth -> auth.requestMatchers("/health", "/ui/**").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(Customizer.withDefaults()).build();
     }

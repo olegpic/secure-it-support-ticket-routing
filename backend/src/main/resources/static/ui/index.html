@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Ticket routing prototype</title>
+  <link rel="stylesheet" href="/ui/style.css">
+  <script src="/ui/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>IT support ticket routing</h1>
+    <p>Local synthetic-data prototype. A fixed mock suggests NETWORK; an agent makes the final routing decision.</p>
+    <section aria-labelledby="auth-title">
+      <h2 id="auth-title">Credentials</h2>
+      <p>Enter a configured requester or agent account. Credentials stay in this page and are sent only to this local API.</p>
+      <label>Username <input id="username" autocomplete="off" required></label>
+      <label>Password <input id="password" type="password" autocomplete="off" required></label>
+      <button id="clear-credentials" type="button">Clear credentials</button>
+    </section>
+    <section aria-labelledby="create-title">
+      <h2 id="create-title">Create ticket (requester)</h2>
+      <form id="create-form">
+        <label>Subject <input id="subject" maxlength="120" required></label>
+        <label>Description <textarea id="description" maxlength="2000" required></textarea></label>
+        <button type="submit">Create ticket</button>
+      </form>
+      <p>Do not enter real tickets, passwords, or personal information.</p>
+    </section>
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">Tickets</h2>
+      <button id="list-tickets" type="button">Load visible tickets</button>
+      <div id="ticket-list" aria-live="polite"></div>
+    </section>
+    <section aria-labelledby="review-title">
+      <h2 id="review-title">Review ticket (agent)</h2>
+      <form id="review-form">
+        <label>Ticket ID <input id="ticket-id" required></label>
+        <label>Expected version <input id="ticket-version" type="number" min="0" step="1" required></label>
+        <label>Final category
+          <select id="category">
+            <option value="ACCOUNT_ACCESS">Account access</option>
+            <option value="SOFTWARE">Software</option>
+            <option value="HARDWARE">Hardware</option>
+            <option value="NETWORK">Network</option>
+          </select>
+        </label>
+        <button type="submit">Confirm routing</button>
+      </form>
+      <button id="load-audit" type="button">Load audit for ticket ID</button>
+    </section>
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">API result</h2>
+      <p id="status" role="status" aria-live="polite">Ready.</p>
+      <pre id="result" aria-live="polite"></pre>
+    </section>
+  </main>
+</body>
+</html>
